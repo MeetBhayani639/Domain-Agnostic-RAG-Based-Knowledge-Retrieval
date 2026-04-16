@@ -1,32 +1,29 @@
 from langchain_community.document_loaders import PyPDFLoader, DirectoryLoader
 from langchain_text_splitters import RecursiveCharacterTextSplitter
-from langchain_community.embeddings import HuggingFaceEmbeddings
+from langchain_huggingface import HuggingFaceEmbeddings
 
 
-# 1️⃣ Load PDF documents
-def load_pdf_file(data):
+def load_pdf_file(data_path: str):
+    """Load PDF documents from a directory."""
     loader = DirectoryLoader(
-        data,
+        data_path,
         glob="*.pdf",
         loader_cls=PyPDFLoader
     )
-    documents = loader.load()
-    return documents
+    return loader.load()
 
 
-# 2️⃣ Split documents into chunks
-def text_split(extracted_data):
+def text_split(documents):
+    """Split documents into chunks for embedding and retrieval."""
     text_splitter = RecursiveCharacterTextSplitter(
         chunk_size=500,
         chunk_overlap=20
     )
-    text_chunks = text_splitter.split_documents(extracted_data)
-    return text_chunks
+    return text_splitter.split_documents(documents)
 
 
-# 3️⃣ FREE HuggingFace embeddings (384-dim)
 def download_embeddings():
-    embeddings = HuggingFaceEmbeddings(
+    """Initialize and return HuggingFace embeddings model."""
+    return HuggingFaceEmbeddings(
         model_name="sentence-transformers/all-MiniLM-L6-v2"
     )
-    return embeddings

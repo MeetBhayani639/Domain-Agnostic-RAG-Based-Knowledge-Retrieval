@@ -1,81 +1,174 @@
-<link href="//maxcdn.bootstrapcdn.com/bootstrap/4.1.1/css/bootstrap.min.css" rel="stylesheet" id="bootstrap-css">
-<script src="//maxcdn.bootstrapcdn.com/bootstrap/4.1.1/js/bootstrap.min.js"></script>
-<script src="//cdnjs.cloudflare.com/ajax/libs/jquery/3.2.1/jquery.min.js"></script>
-
 <!DOCTYPE html>
-<html>
-	<head>
-		<title>GaleMed Insights</title>
-		<link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.1.3/css/bootstrap.min.css" integrity="sha384-MCw98/SFnGE8fJT3GXwEOngsV7Zt27NXFoaoApmYm81iuXoPkFOJwJ8ERdknLPMO" crossorigin="anonymous">
-		<link rel="stylesheet" href="https://use.fontawesome.com/releases/v5.5.0/css/all.css" integrity="sha384-B4dIYHKNBt8Bc12p+WXckhzcICo0wtJAoU8YZTY5qE0Id1GSseTk6S+L3BlXeVIU" crossorigin="anonymous">
-		<script src="https://ajax.googleapis.com/ajax/libs/jquery/3.3.1/jquery.min.js"></script>
-		<link rel="stylesheet" type="text/css" href="{{ url_for('static', filename='style.css')}}"/>
-	</head>
-	
-	
-	<body>
-		<div class="container-fluid h-100">
-			<div class="row justify-content-center h-100">		
-				<div class="col-md-8 col-xl-6 chat">
-					<div class="card">
-						<div class="card-header msg_head">
-							<div class="d-flex bd-highlight">
-								<div class="img_cont">
-									<img src="static/GaleMedImage.png" class="rounded-circle user_img">
-									<!-- <img src="https://www.prdistribution.com/spirit/uploads/pressreleases/2019/newsreleases/d83341deb75c4c4f6b113f27b1e42cd8-chatbot-florence-already-helps-thousands-of-patients-to-remember-their-medication.png" class="rounded-circle user_img"> -->
-									<span class="online_icon"></span>
-								</div>
-								<div class="user_info">
-									<span>GaleMed Insights</span>
-									<p>Ask me anything!</p>
-								</div>
-							</div>
-						</div>
-						<div id="messageFormeight" class="card-body msg_card_body">
-							
-							
-						</div>
-						<div class="card-footer">
-							<form id="messageArea" class="input-group">
-                                <input type="text" id="text" name="msg" placeholder="Type your message..." autocomplete="off" class="form-control type_msg" required/>
-								<div class="input-group-append">
-									<button type="submit" id="send" class="input-group-text send_btn"><i class="fas fa-location-arrow"></i></button>
-								</div>
-							</form>
-						</div>
-					</div>
-				</div>
-			</div>
-		</div>
-		
-		<script>
-			$(document).ready(function() {
-				$("#messageArea").on("submit", function(event) {
-					const date = new Date();
-					const hour = date.getHours();
-					const minute = date.getMinutes();
-					const str_time = hour+":"+minute;
-					var rawText = $("#text").val();
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>GaleMed Insights - Medical AI Assistant</title>
+    <link href="https://fonts.googleapis.com/css2?family=Segoe+UI:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}" />
+</head>
 
-					var userHtml = '<div class="d-flex justify-content-end mb-4"><div class="msg_cotainer_send">' + rawText + '<span class="msg_time_send">'+ str_time + '</span></div><div class="img_cont_msg"><img src="https://i.ibb.co/d5b84Xw/Untitled-design.png" class="rounded-circle user_img_msg"></div></div>';
-					
-					$("#text").val("");
-					$("#messageFormeight").append(userHtml);
+<body>
+    <div class="chat-container">
+        <div class="sidebar">
+            <div class="sidebar-header">
+                <button class="new-chat-btn" onclick="clearChat()">
+                    <span>+ New Chat</span>
+                </button>
+            </div>
+            <div class="sidebar-content">
+                <h4>Quick Access</h4>
+                <div class="quick-links">
+                    <button class="quick-link" onclick="loadExample('What is diabetes?')">Diabetes Info</button>
+                    <button class="quick-link" onclick="loadExample('What are heart disease symptoms?')">Heart Disease</button>
+                    <button class="quick-link" onclick="loadExample('How is pneumonia treated?')">Pneumonia</button>
+                </div>
+            </div>
+        </div>
 
-					$.ajax({
-						data: {
-							msg: rawText,	
-						},
-						type: "POST",
-						url: "/get",
-					}).done(function(data) {
-						var botHtml = '<div class="d-flex justify-content-start mb-4"><div class="img_cont_msg"><img src="static/GaleMedImage.png" class="rounded-circle user_img_msg"></div><div class="msg_cotainer">' + data + '<span class="msg_time">' + str_time + '</span></div></div>';
-						$("#messageFormeight").append($.parseHTML(botHtml));
-					});
-					event.preventDefault();
-				});
-			});
-		</script>
-        
-    </body>
+        <div class="main-chat">
+            <div class="chat-header">
+                <div class="header-content">
+                    <h1>GaleMed Insights</h1>
+                    <p>Medical Knowledge Assistant</p>
+                </div>
+            </div>
+
+            <div class="chat-messages" id="chatMessages">
+                <div class="empty-state">
+                    <div class="empty-icon">💬</div>
+                    <h2>Welcome to GaleMed Insights</h2>
+                    <p>Ask me anything about medical conditions, treatments, and healthcare topics.</p>
+                    <p class="small-text">Powered by medical knowledge from The Gale Encyclopedia of Medicine</p>
+                </div>
+            </div>
+
+            <div class="chat-input-area">
+                <form id="messageForm" class="input-form" onsubmit="sendMessage(event)">
+                    <div class="input-wrapper">
+                        <textarea 
+                            id="userInput" 
+                            class="message-input" 
+                            placeholder="Ask me about any medical topic..." 
+                            rows="1"
+                            onkeydown="handleKeyDown(event)"
+                        ></textarea>
+                        <button type="submit" class="send-btn" id="sendBtn">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                                <path d="M3 13a10 10 0 0 1 10-10m0 0a10 10 0 0 1 10 10M13 3v18M3 13h18" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                            </svg>
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const chatMessages = document.getElementById("chatMessages");
+        const userInput = document.getElementById("userInput");
+        const messageForm = document.getElementById("messageForm");
+
+        function sendMessage(event) {
+            event.preventDefault();
+            const message = userInput.value.trim();
+            
+            if (!message) return;
+
+            // Display user message
+            addMessage(message, "user");
+            userInput.value = "";
+            userInput.style.height = "auto";
+
+            // Show loading state
+            const loadingId = addMessage("", "loading");
+
+            // Send to backend
+            fetch("/get", {
+                method: "POST",
+                headers: { "Content-Type": "application/x-www-form-urlencoded" },
+                body: "msg=" + encodeURIComponent(message)
+            })
+            .then(response => response.text())
+            .then(data => {
+                removeMessage(loadingId);
+                addMessage(data, "bot");
+            })
+            .catch(error => {
+                removeMessage(loadingId);
+                addMessage("Sorry, an error occurred. Please try again.", "error");
+            });
+        }
+
+        function addMessage(text, sender) {
+            if (chatMessages.querySelector(".empty-state")) {
+                chatMessages.innerHTML = "";
+            }
+
+            const messageId = "msg-" + Date.now();
+            const messageDiv = document.createElement("div");
+            messageDiv.id = messageId;
+            messageDiv.className = "message " + sender;
+
+            if (sender === "loading") {
+                messageDiv.innerHTML = `
+                    <div class="loading-spinner">
+                        <div></div><div></div><div></div>
+                    </div>
+                `;
+            } else if (sender === "user") {
+                messageDiv.innerHTML = `<div class="message-content">${escapeHtml(text)}</div>`;
+            } else {
+                messageDiv.innerHTML = `<div class="message-content">${text}</div>`;
+            }
+
+            chatMessages.appendChild(messageDiv);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+            return messageId;
+        }
+
+        function removeMessage(messageId) {
+            const msg = document.getElementById(messageId);
+            if (msg) msg.remove();
+        }
+
+        function clearChat() {
+            chatMessages.innerHTML = `
+                <div class="empty-state">
+                    <div class="empty-icon">💬</div>
+                    <h2>Chat Cleared</h2>
+                    <p>Start a new conversation</p>
+                </div>
+            `;
+        }
+
+        function loadExample(text) {
+            userInput.value = text;
+            userInput.focus();
+        }
+
+        function handleKeyDown(event) {
+            if (event.key === "Enter" && !event.shiftKey) {
+                event.preventDefault();
+                messageForm.dispatchEvent(new Event("submit"));
+            }
+            
+            // Auto-expand textarea
+            userInput.style.height = "auto";
+            userInput.style.height = Math.min(userInput.scrollHeight, 150) + "px";
+        }
+
+        function escapeHtml(text) {
+            const div = document.createElement("div");
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        // Auto-expand on input
+        userInput.addEventListener("input", function() {
+            this.style.height = "auto";
+            this.style.height = Math.min(this.scrollHeight, 150) + "px";
+        });
+    </script>
+</body>
 </html>

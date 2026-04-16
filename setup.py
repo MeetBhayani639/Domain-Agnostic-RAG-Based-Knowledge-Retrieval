@@ -6,6 +6,16 @@ setup(
     author= 'Pramod Kondur',
     author_email= 'pramodkondur@gmail.com',
     packages= find_packages(),
-    install_requires = []
+    install_requires = [
+        'sentence-transformers',
+        'langchain',
+        'flask',
+        'pypdf',
+        'python-dotenv',
+        'pinecone',
+        'langchain-pinecone',
+        'langchain_community',
+        'groq'
+    ]
 
 )
