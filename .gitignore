@@ -129,8 +129,9 @@ venv/
 ENV/
 env.bak/
 venv.bak/
-.env
-medicalbot/
+
+# Runtime data
+workspace_data/
 __pycache__/
 *.pyc
 

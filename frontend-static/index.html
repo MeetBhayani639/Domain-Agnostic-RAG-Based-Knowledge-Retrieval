@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Domain-Agnostic RAG-Based Knowledge Retrieval Platform</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container">
+        <!-- LEFT SIDEBAR -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <h1 class="app-title">Knowledge Platform</h1>
+            </div>
+
+            <button class="btn-create-workspace" id="createWorkspaceBtn">
+                + New Workspace
+            </button>
+
+            <nav class="workspaces-list">
+                <div id="workspacesList" class="workspaces-container">
+                    <!-- Workspaces loaded here -->
+                </div>
+            </nav>
+
+            <div class="sidebar-footer">
+                <p class="version-text">v1.0.0</p>
+            </div>
+        </aside>
+
+        <!-- CENTER CHAT AREA -->
+        <main class="chat-container">
+            <div class="chat-header">
+                <h2 id="workspaceTitle">Select a Workspace</h2>
+                <p id="workspaceInfo" class="workspace-info"></p>
+            </div>
+
+            <div class="messages-area" id="messagesArea">
+                <div class="welcome-message">
+                    <h3>Welcome to RAG Assistant</h3>
+                    <p>Select a workspace to get started</p>
+                </div>
+            </div>
+
+            <div class="input-section">
+                <div class="input-wrapper">
+                    <textarea 
+                        id="messageInput" 
+                        class="message-input" 
+                        placeholder="Type your question here..." 
+                        disabled
+                    ></textarea>
+                    <button class="btn-send" id="sendBtn" disabled>
+                        <span>Send</span>
+                    </button>
+                </div>
+                <div class="loading-indicator" id="loadingIndicator" style="display: none;">
+                    <span class="spinner"></span>
+                    <p>Processing your query...</p>
+                </div>
+                <div class="error-message" id="errorMessage" style="display: none;"></div>
+            </div>
+        </main>
+
+        <!-- RIGHT PANEL -->
+        <aside class="right-panel">
+            <div class="panel-section">
+                <h3 class="panel-title">Upload Document</h3>
+                <div class="upload-area" id="uploadArea">
+                    <input 
+                        type="file" 
+                        id="fileInput" 
+                        class="file-input" 
+                        disabled
+                        accept=".pdf,.txt,.docx"
+                    >
+                    <label for="fileInput" class="upload-label">
+                        <span class="upload-icon">📄</span>
+                        <p>Click to upload document</p>
+                        <p class="upload-hint">PDF, TXT, DOCX</p>
+                    </label>
+                </div>
+            </div>
+
+            <div class="panel-section">
+                <h3 class="panel-title">Documents</h3>
+                <div class="documents-list" id="documentsList">
+                    <p class="empty-state">No documents uploaded</p>
+                </div>
+            </div>
+
+            <div class="panel-section">
+                <h3 class="panel-title">Chat History</h3>
+                <div class="history-section" id="historySection">
+                    <button class="btn-load-history" id="loadHistoryBtn" disabled>
+                        Load History
+                    </button>
+                    <div class="history-list" id="historyList"></div>
+                </div>
+            </div>
+        </aside>
+    </div>
+
+    <!-- MODAL FOR WORKSPACE CREATION -->
+    <div class="modal" id="workspaceModal" style="display: none;">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Create New Workspace</h2>
+                <button class="btn-close" id="closeModalBtn">&times;</button>
+            </div>
+            <div class="modal-body">
+                <input 
+                    type="text" 
+                    id="workspaceName" 
+                    class="input-field" 
+                    placeholder="Enter workspace name"
+                >
+            </div>
+            <div class="modal-footer">
+                <button class="btn-secondary" id="cancelModalBtn">Cancel</button>
+                <button class="btn-primary" id="submitWorkspaceBtn">Create</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
